@@ -2,7 +2,7 @@ workflows:
   android-apk:
     name: Lamma APK
     max_build_duration: 30
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     environment:
       flutter: stable
     scripts:
@@ -10,11 +10,12 @@ workflows:
         script: flutter create --org com.lamma --project-name lamma --platforms=android .
       - name: Allow internet and set app name
         script: |
-          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
-          sed -i 's#android:label="[^"]*"#android:label="لمّة"#' android/app/src/main/AndroidManifest.xml
+          sed -i '' 's#<application#<uses-permission android:name="android.permission.INTERNET"/><application#' android/app/src/main/AndroidManifest.xml
+          sed -i '' 's#android:label="[^"]*"#android:label="Lamma"#' android/app/src/main/AndroidManifest.xml
       - name: Get packages
         script: flutter pub get
       - name: Build APK
         script: flutter build apk --release
     artifacts:
       - build/app/outputs/flutter-apk/*.apk
+      
