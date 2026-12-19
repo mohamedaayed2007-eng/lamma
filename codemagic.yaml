@@ -5,6 +5,8 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       flutter: stable
+      groups:
+        - firebase
     scripts:
       - name: Create Android project
         script: flutter create --org com.lamma --project-name lamma --platforms=android .
@@ -29,6 +31,16 @@ workflows:
           done
       - name: Get packages
         script: flutter pub get
+      - name: Patch plugins to compileSdk 36
+        script: |2
+          for f in "$HOME/.pub-cache/hosted/pub.dev"/*/android/build.gradle "$HOME/.pub-cache/hosted/pub.dev"/*/android/build.gradle.kts; do
+            [ -f "$f" ] || continue
+            sed -i '' -E \
+              -e 's/^([[:space:]]*compileSdk[[:space:]]*=[[:space:]]*)[0-9]+/\1 36/' \
+              -e 's/^([[:space:]]*compileSdk[[:space:]]+)[0-9]+/\1 36/' \
+              -e 's/^([[:space:]]*compileSdkVersion[[:space:]]+)[0-9]+/\1 36/' "$f"
+          done
+          echo "Patched plugin compileSdk to 36"
       - name: Build APK
         script: |2
           flutter build apk --release \
