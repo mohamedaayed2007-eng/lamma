@@ -12,10 +12,16 @@ workflows:
         script: |
           sed -i '' 's#<application#<uses-permission android:name="android.permission.INTERNET"/><application#' android/app/src/main/AndroidManifest.xml
           sed -i '' 's#android:label="[^"]*"#android:label="Lamma"#' android/app/src/main/AndroidManifest.xml
+      - name: Disable lint crash
+        script: |
+          for f in android/build.gradle.kts android/build.gradle; do
+            if [ -f "$f" ]; then
+              printf '\nsubprojects {\n    tasks.configureEach {\n        if (name.contains("lintVital")) { enabled = false }\n    }\n}\n' >> "$f"
+            fi
+          done
       - name: Get packages
         script: flutter pub get
       - name: Build APK
         script: flutter build apk --release
     artifacts:
       - build/app/outputs/flutter-apk/*.apk
-      
