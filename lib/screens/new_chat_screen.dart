@@ -29,7 +29,11 @@ class _NewChatScreenState extends State<NewChatScreen> {
           .neq('id', myId)
           .limit(20);
       if (q != query) return;
-      setState(() => results = rows.map<Profile>(Profile.fromMap).toList());
+      final list = rows.map<Profile>(Profile.fromMap).toList();
+      for (final p in list) {
+        ProfileCache.put(p);
+      }
+      setState(() => results = list);
     } catch (_) {
       // ignore
     } finally {
@@ -71,7 +75,13 @@ class _NewChatScreenState extends State<NewChatScreen> {
                     itemBuilder: (c, i) {
                       final p = results[i];
                       return ListTile(
-                        leading: Avatar(name: p.displayName, id: p.id, size: 46),
+                        leading: Avatar(
+                          name: p.displayName,
+                          id: p.id,
+                          size: 46,
+                          avatarUrl: p.avatarUrl,
+                          online: p.isOnline,
+                        ),
                         title: Text(p.displayName,
                             style: const TextStyle(fontWeight: FontWeight.w700)),
                         subtitle: Text('@${p.username}',
